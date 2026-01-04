@@ -1,0 +1,50 @@
+{
+  "name": "rent-bill-generator",
+  "version": "1.2.0",
+  "description": "房租明细生成 - 上传水电表数据，生成房租明细单",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "package-win": "electron-packager . 房租明细生成 --platform=win32 --arch=x64 --out=dist/win --overwrite --no-win32metadata",
+    "package-win-32": "electron-packager . 房租明细生成 --platform=win32 --arch=ia32 --out=dist/win32 --overwrite --no-win32metadata",
+    "package-mac": "electron-packager . 房租明细生成 --platform=darwin --arch=x64 --out=dist/mac --overwrite",
+    "package-linux": "electron-packager . 房租明细生成 --platform=linux --arch=x64 --out=dist/linux --overwrite",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win --x64"
+  },
+  "keywords": [
+    "rent",
+    "bill",
+    "generator",
+    "electron",
+    "desktop",
+    "app"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.rentbillgenerator.app",
+    "productName": "房租明细生成",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "xlsx": "^0.18.5"
+  }
+}

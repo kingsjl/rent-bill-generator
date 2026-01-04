@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房租管理 - 智能房租管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <!-- 使用xlsx-js-style库，支持Excel样式 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.1/dist/xlsx.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        }
+        .room-item {
+            transition: all 0.3s ease;
+        }
+        .room-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        .room-item.active {
+            background: rgba(230, 126, 34, 0.2);
+            border-left: 4px solid #e67e22;
+        }
+        .upload-zone {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        .upload-zone.dragover {
+            border-color: #e67e22;
+            background: rgba(230, 126, 34, 0.1);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(230, 126, 34, 0.3);
+        }
+        .floor-header {
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-lg">🏠</span>
+                        </div>
+                        <span class="text-xl font-bold text-gray-800">智能房租管理</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="rent-manager.html" class="text-orange-600 font-medium border-b-2 border-orange-600 pb-1">房租管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex h-screen pt-16">
+        <!-- 侧边栏 -->
+        <div class="sidebar w-80 text-white overflow-y-auto">
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-6">房间管理</h2>
+                
+                <!-- 楼层列表 -->
+                <div class="space-y-4">
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor15')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">15楼</span>
+                                <span class="text-sm opacity-75">18间</span>
+                            </div>
+                        </div>
+                        <div id="floor15" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor14')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">14楼</span>
+                                <span class="text-sm opacity-75">16间</span>
+                            </div>
+                        </div>
+                        <div id="floor14" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor13')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">13楼</span>
+                                <span class="text-sm opacity-75">16间</span>
+                            </div>
+                        </div>
+                        <div id="floor13" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor12')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">12楼</span>
+                                <span class="text-sm opacity-75">18间</span>
+                            </div>
+                        </div>
+                        <div id="floor12" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor11')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">11楼</span>
+                                <span class="text-sm opacity-75">16间</span>
+                            </div>
+                        </div>
+                        <div id="floor11" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="floor-item">
+                        <div class="floor-header p-3 rounded-lg mb-2 cursor-pointer" onclick="toggleFloor('floor10')">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold">10楼</span>
+                                <span class="text-sm opacity-75">16间</span>
+                            </div>
+                        </div>
+                        <div id="floor10" class="floor-rooms ml-4 space-y-1">
+                            <!-- 房间列表将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主工作区 -->
+        <div class="flex-1 overflow-y-auto">
+            <div class="p-8">
+                <!-- 页面标题 -->
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">房租管理</h1>
+                    <p class="text-gray-600">上传水电表数据，生成房租明细单</p>
+                </div>
+
+                <!-- 文件上传区域 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 mb-8 card-hover">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">上传水电表数据</h2>
+                    <div class="upload-zone rounded-lg p-12 text-center" id="uploadZone">
+                        <div class="text-6xl mb-4">📁</div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">拖拽文件到此处</h3>
+                        <p class="text-gray-600 mb-6">或点击选择文件上传</p>
+                        <input type="file" id="fileInput" accept=".xls,.xlsx" class="hidden">
+                        <button onclick="document.getElementById('fileInput').click()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold">
+                            选择文件
+                        </button>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">
+                            支持格式: .xls, .xlsx | 最大文件大小: 10MB
+                        </div>
+                        <button onclick="processUploadedFile()" class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            处理文件
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 房租单生成器 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 mb-8 card-hover">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">房租单生成器</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">选择年份</label>
+                            <select id="yearSelect" name="yearSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <option value="2025" selected>2025年</option>
+                                <option value="2024">2024年</option>
+                                <option value="2023">2023年</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">选择月份</label>
+                            <select id="monthSelect" name="monthSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <option value="1">1月</option>
+                                <option value="2">2月</option>
+                                <option value="3">3月</option>
+                                <option value="4">4月</option>
+                                <option value="5">5月</option>
+                                <option value="6">6月</option>
+                                <option value="7">7月</option>
+                                <option value="8">8月</option>
+                                <option value="9">9月</option>
+                                <option value="10">10月</option>
+                                <option value="11">11月</option>
+                                <option value="12" selected>12月</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">房屋选择</label>
+                            <select id="houseSelect" name="houseSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500" onchange="updateUtilityPrices()">
+                                <option value="buyong" selected>步涌</option>
+                                <option value="anxin">安心</option>
+                                <option value="yabian">衙边</option>
+                                <option value="minzhu">民主</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">水费单价 (元/吨)</label>
+                            <input type="number" id="waterPrice" name="waterPrice" placeholder="5" value="5" step="0.1" min="0" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">电费单价 (元/度)</label>
+                            <input type="number" id="electricPrice" name="electricPrice" placeholder="0.7" value="0.7" step="0.01" min="0" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">房间范围</label>
+                            <select id="roomRange" name="roomRange" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <option value="all" selected>全部房间</option>
+                                <option value="floor15">15楼</option>
+                                <option value="floor14">14楼</option>
+                                <option value="floor13">13楼</option>
+                                <option value="floor12">12楼</option>
+                                <option value="floor11">11楼</option>
+                                <option value="floor10">10楼</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button onclick="generateRentBills()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold">
+                            生成房租单
+                        </button>
+                        <button onclick="exportToExcel()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                            导出Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 房间详情面板 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover" id="roomDetailsPanel" style="display: none;">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">房间详情</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4" id="roomTitle">选择房间查看详情</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">房间号:</span>
+                                    <span class="font-semibold" id="roomNumber">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">楼层:</span>
+                                    <span class="font-semibold" id="roomFloor">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">状态:</span>
+                                    <span class="font-semibold text-green-600" id="roomStatus">已出租</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">月租金:</span>
+                                    <span class="font-semibold text-orange-600" id="roomRent">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">本月费用明细</h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">房租:</span>
+                                    <span class="font-semibold" id="roomRent">¥0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">水费:</span>
+                                    <span class="font-semibold" id="waterFee">¥0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">电费:</span>
+                                    <span class="font-semibold" id="electricFee">¥0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">公共照明监控:</span>
+                                    <span class="font-semibold" id="publicLightingFee">¥0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">二次水加压:</span>
+                                    <span class="font-semibold" id="waterPressureFee">¥0</span>
+                                </div>
+                                <div class="flex justify-between" id="internetFeeRow" style="display: none;">
+                                    <span class="text-gray-600">网络费:</span>
+                                    <span class="font-semibold" id="internetFee">¥0</span>
+                                </div>
+                                <div class="border-t pt-3 flex justify-between">
+                                    <span class="text-gray-800 font-semibold">总计:</span>
+                                    <span class="font-bold text-xl text-orange-600" id="totalFee">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">水电使用详情</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-blue-50 rounded-lg p-4">
+                                <h5 class="font-semibold text-blue-800 mb-2">水表读数</h5>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-blue-600">上月:</span>
+                                        <span class="font-semibold" id="waterLast">0 吨</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-blue-600">本月:</span>
+                                        <span class="font-semibold" id="waterCurrent">0 吨</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-blue-600">使用:</span>
+                                        <span class="font-semibold text-blue-800" id="waterUsed">0 吨</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-yellow-50 rounded-lg p-4">
+                                <h5 class="font-semibold text-yellow-800 mb-2">电表读数</h5>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-yellow-600">上月:</span>
+                                        <span class="font-semibold" id="electricLast">0 度</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-yellow-600">本月:</span>
+                                        <span class="font-semibold" id="electricCurrent">0 度</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-yellow-600">使用:</span>
+                                        <span class="font-semibold text-yellow-800" id="electricUsed">0 度</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 房租单预览 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover" id="billPreviewPanel" style="display: none;">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">房租单预览</h2>
+                    <div id="billPreviewContent" class="bg-gray-50 rounded-lg p-6">
+                        <!-- 预览内容将由JavaScript动态生成 -->
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="printBills()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                            打印账单
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
